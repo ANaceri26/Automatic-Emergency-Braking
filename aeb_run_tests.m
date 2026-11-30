@@ -36,10 +36,32 @@ c=aeb_config; c.rangeNoise=0; c.speedNoise=0; a=aeb_simulate(c);
 c.dt=.01; b=aeb_simulate(c);
 assert(a.metrics.collision==b.metrics.collision && ...
  abs(a.metrics.minimumGap-b.metrics.minimumGap)<1,'AEB:Test','Time-step sensitivity too large.');
+% Co-simulation step function (RoadRunner replaced by recorded / built-in lead)
+% must reproduce the closed loop exactly; the comparison must then pass.
+for name={'dry','wet','ice'}
+ c=aeb_config(name{1}); r=aeb_simulate(c); n=numel(r.time);
+ for useLead=[true false]
+  st=aeb_cosim_init(c);
+  for k=1:n
+   if useLead, lead=r.state(k,3:4)'; else, lead=[]; end
+   st=aeb_cosim_step(st,r.time(k),lead);
+  end
+  assert(isequal(st.log(1:n-1,2:6),r.state(1:n-1,:)) && isequal(st.s(1:2),r.state(n,1:2)'),...
+   'AEB:Test','Co-sim step differs from aeb_simulate (%s).',c.name);
+ end
+ st=aeb_cosim_step(st,r.time(n)+c.dt); % log the last state too (contact row for ice)
+ logFile=[tempname '.csv']; folder=tempname;
+ L=array2table([st.log(1:n,:),zeros(n,1)],'VariableNames',{'time','egoX','egoV','leadX',...
+  'leadV','egoA','zGap','zClosing','zValid','cmd','mode','gap','leadFromRoadRunner'});
+ writetable(L,logFile);
+ res=aeb_cosim_compare(logFile,c.name,[],folder);
+ delete(logFile); rmdir(folder,'s');
+ assert(res.pass,'AEB:Test','Co-sim comparison failed on its own reference (%s).',c.name);
+end
 summary=array2table(rows,'VariableNames',{'Collision','MinGap_m','Impact_kmh',...
  'BrakeTime_s','StopDistance_m','Compute_s'},'RowNames',cases);
 root=fileparts(mfilename('fullpath')); folder=fullfile(root,'results');
 if ~exist(folder,'dir'), mkdir(folder); end
 writetable(summary,fullfile(folder,'case_summary.csv'),'WriteRowNames',true);
-disp(summary); fprintf('PASS: 8 scenarios + physics, AEB comparison, fallback, seed and time-step checks.\n');
+disp(summary); fprintf('PASS: 8 scenarios + physics, AEB comparison, fallback, seed, time-step and co-sim step checks.\n');
 end

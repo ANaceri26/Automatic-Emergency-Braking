@@ -21,6 +21,7 @@ aeb_run_tests                    % behavioural and physics tests
 aeb_sweep                        % 25 friction / sensor-delay combinations
 run_aeb_simulink('dry')          % Simulink model, checked against the MATLAB reference
 aeb_export_roadrunner(r)         % OpenDRIVE road + trajectory CSVs
+run_aeb_cosim('dry', rrProject)  % live in RoadRunner Scenario, checked against MATLAB
 ```
 
 ## Scenarios
@@ -38,7 +39,7 @@ Dry, wet, ice, long sensor delay, sensor outage, stationary obstacle, safe follo
 | `aeb_simulate.m` | closed loop |
 | `build_aeb_model.m` | regenerates `AEB_ClosedLoop_R2024a.slx` |
 
-The Simulink model uses the same MATLAB functions as the script, and `run_aeb_simulink` confirms both give the same result for all 8 cases (tolerance 1e-8). See [ROADRUNNER_README.md](ROADRUNNER_README.md) for the replay.
+The Simulink model uses the same MATLAB functions as the script, and `run_aeb_simulink` confirms both give the same result for all 8 cases (tolerance 1e-8). See [ROADRUNNER_README.md](ROADRUNNER_README.md) for the replay and the live co-simulation.
 
 ## Results
 

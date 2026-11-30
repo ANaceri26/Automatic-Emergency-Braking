@@ -1,16 +1,19 @@
-function folder=aeb_export_roadrunner(r,folder)
+function folder=aeb_export_roadrunner(r,folder,originOffset)
 % Export lightweight replay data. Does not need RoadRunner to create files.
 % This is recorded trajectory playback, NOT live RoadRunner co-simulation.
+% originOffset: metres the RoadRunner vehicle origin sits behind the geometric
+% centre (0 = centre, ~1.4 = rear axle). Default 0.
 if nargin<1, r=aeb_simulate(aeb_config); end
 root=fileparts(mfilename('fullpath'));
-if nargin<2, folder=fullfile(root,'roadrunner',r.config.name); end
+if nargin<2 || isempty(folder), folder=fullfile(root,'roadrunner',r.config.name); end
+if nargin<3, originOffset=0; end
 if ~exist(folder,'dir'), mkdir(folder); end
 N=numel(r.time); zerosN=zeros(N,1);
 % Preserve every simulation sample, including stationary segments and timing.
 % World frame: +X forward, +Y left, +Z up. Vehicle centres at y=-1.75.
 for actor=1:2
     index=1; name='ego.csv'; if actor==2, index=3; name='lead.csv'; end
-    trajectory=table(r.time,r.state(:,index),-1.75*ones(N,1),zerosN,...
+    trajectory=table(r.time,r.state(:,index)-originOffset,-1.75*ones(N,1),zerosN,...
         zerosN,zerosN,zerosN,'VariableNames',{'time','x','y','z','yaw','pitch','roll'});
     writetable(trajectory,fullfile(folder,name));
 end
@@ -42,7 +45,7 @@ writeText(fullfile(folder,'replay_info.txt'),sprintf(...
  'This is prerecorded playback, not live controller execution.\n' ...
  'Import the road, then import both CSVs in Scenario Editing mode.\n' ...
  'See ../../ROADRUNNER_README.md.\n'],...
- r.config.name,version('-release'),r.time(end),r.config.carLength));
+ r.config.name,version('-release'),r.time(end),r.config.carLength,originOffset));
 fprintf('RoadRunner replay files: %s\n',folder);
 end
 function writeText(path,content)

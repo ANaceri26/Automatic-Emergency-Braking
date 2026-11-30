@@ -1,17 +1,21 @@
-function rr=import_aeb_roadrunner(projectFolder,installationFolder,caseName)
+function rr=import_aeb_roadrunner(projectFolder,installationFolder,caseName,originOffset)
 % Import into a NEW scene/scenario in an existing dedicated RoadRunner project.
 % Requires RoadRunner + RoadRunner Scenario; MATLAB API requires AD Toolbox.
 % Example: rr=import_aeb_roadrunner('C:\RR\AEB_Project', ...
 %          'C:\Program Files\RoadRunner R2024a','dry');
 % The installation path varies: supply the application's actual folder.
+% projectFolder may also be an open roadrunner object. originOffset: see aeb_export_roadrunner.
 if nargin<2, installationFolder=''; end
 if nargin<3, caseName='dry'; end
-assert(exist(projectFolder,'dir')==7,'AEB:RRProject',...
+if nargin<4, originOffset=0; end
+assert(isa(projectFolder,'roadrunner') || exist(projectFolder,'dir')==7,'AEB:RRProject',...
  'Create a dedicated project in RoadRunner first, then pass its folder.');
 assert(exist('roadrunner','file')~=0,'AEB:RRAPI',...
  'RoadRunner MATLAB API not found. Use the manual import instructions.');
-folder=aeb_export_roadrunner(aeb_simulate(aeb_config(caseName)));
-if isempty(installationFolder)
+folder=aeb_export_roadrunner(aeb_simulate(aeb_config(caseName)),'',originOffset);
+if isa(projectFolder,'roadrunner')
+ rr=projectFolder;
+elseif isempty(installationFolder)
  rr=roadrunner(projectFolder);
 else
  rr=roadrunner(projectFolder,'InstallationFolder',installationFolder);
