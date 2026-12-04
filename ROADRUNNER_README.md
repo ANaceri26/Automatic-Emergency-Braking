@@ -29,7 +29,7 @@ Vehicles are 4.5 m long, positioned at their geometric center, in lane -1 (y = -
 ## MATLAB import
 
 ```matlab
-rr = import_aeb_roadrunner('C:\Users\uwinrover\Documents\Projects\DrivingSims3D\RoadRunner', 'C:\Program Files\RoadRunner\R2026b', 'dry');
+rr = import_aeb_roadrunner('C:\Users\uwinrover\Documents\Projects\DrivingSims3D\RoadRunner', 'C:\Program Files\RoadRunner\R2026b\roadrunner', 'dry');
 ```
 
 Creates a new scene and scenario in the project and imports both trajectories.
@@ -49,7 +49,7 @@ Here the controller runs live: RoadRunner moves the lead car, and every step `AE
 
 **One-time setup in RoadRunner:**
 
-1. Create the replay scenario: `rr = import_aeb_roadrunner('C:\Users\uwinrover\Documents\Projects\DrivingSims3D\RoadRunner', 'C:\Program Files\RoadRunner\R2026b', 'dry');`
+1. Create the replay scenario: `rr = import_aeb_roadrunner('C:\Users\uwinrover\Documents\Projects\DrivingSims3D\RoadRunner', 'C:\Program Files\RoadRunner\R2026b\roadrunner', 'dry');`
 2. Library Browser: right-click a folder > New > Behavior, name it `AEBCosim`. In its Attributes set Platform = MATLAB/Simulink and File Name = the full path of `AEBCosimBehavior.m`.
 3. Select the `Ego_AEB` actor and drag `AEBCosim` onto its Behavior attribute. Leave `Lead` on its CSV trajectory.
 4. Simulation settings: step size 0.02 s, stop time 15 s.
@@ -58,7 +58,7 @@ Here the controller runs live: RoadRunner moves the lead car, and every step `AE
 **Run** (RoadRunner must be started from MATLAB, which `run_aeb_cosim` does):
 
 ```matlab
-run_aeb_cosim('dry', 'C:\Users\uwinrover\Documents\Projects\DrivingSims3D\RoadRunner', 'C:\Program Files\RoadRunner\R2026b');
+run_aeb_cosim('dry', 'C:\Users\uwinrover\Documents\Projects\DrivingSims3D\RoadRunner', 'C:\Program Files\RoadRunner\R2026b\roadrunner');
 run_aeb_cosim('wet', rr);   % reuse the open session
 run_aeb_cosim('ice', rr);   % ice ends in contact in MATLAB too
 ```

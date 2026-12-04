@@ -2,7 +2,7 @@ function rr=import_aeb_roadrunner(projectFolder,installationFolder,caseName,orig
 % Import into a NEW scene/scenario in an existing dedicated RoadRunner project.
 % Requires RoadRunner + RoadRunner Scenario; MATLAB API requires AD Toolbox.
 % Example: rr=import_aeb_roadrunner('C:\RR\AEB_Project', ...
-%          'C:\Program Files\RoadRunner\R2026b','dry');
+%          'C:\Program Files\RoadRunner\R2026b\roadrunner','dry');
 % The installation path varies: supply the application's actual folder.
 % projectFolder may also be an open roadrunner object. originOffset: see aeb_export_roadrunner.
 if nargin<2, installationFolder=''; end
