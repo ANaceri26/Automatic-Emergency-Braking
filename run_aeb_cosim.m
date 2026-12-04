@@ -1,6 +1,6 @@
 function result=run_aeb_cosim(caseName,project,installationFolder,scenarioFile,tolerance)
 %RUN_AEB_COSIM Run the AEB co-simulation in RoadRunner and compare with aeb_simulate.
-% result=run_aeb_cosim('wet','C:\RR\DrivingSims3D','C:\Program Files\RoadRunner R2024a')
+% result=run_aeb_cosim('wet','C:\Users\uwinrover\Documents\Projects\DrivingSims3D\RoadRunner','C:\Program Files\RoadRunner\R2026b')
 % project: RoadRunner project folder, or an open roadrunner object.
 % scenarioFile: scenario whose ego actor uses the AEBCosimBehavior .rrbehavior
 %   (default 'AEB_cosim.rrscenario'; see ROADRUNNER_README.md for the one-time setup).
