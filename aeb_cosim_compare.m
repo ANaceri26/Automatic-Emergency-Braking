@@ -7,9 +7,16 @@ function result=aeb_cosim_compare(logFile,caseName,tolerance,folder)
 if nargin<3 || isempty(tolerance), tolerance=0.10; end
 c=aeb_config(caseName); r=aeb_simulate(c);
 L=readtable(logFile);
+assert(height(L)>1,'AEB:Cosim','Expected at least two samples, received %d.',height(L));
+if L.gap(1)<=0
+    disp(L(1:min(5,height(L)),{'time','egoX','leadX','leadV','gap'}));
+    error('AEB:InitialContact', ...
+        ['Contact at the first sample (t=%.3f s) in a %d-row log. ' ...
+         'Ego x=%.3f m, lead x=%.3f m, gap=%.3f m. Expected initial gap %.3f m.'], ...
+        L.time(1),height(L),L.egoX(1),L.leadX(1),L.gap(1),c.initialGap);
+end
 kc=find(L.gap<=0,1); if isempty(kc), kc=height(L); end
 n=min(kc,numel(r.time));
-assert(n>1,'AEB:Cosim','Log has %d rows.',height(L));
 gapErr=max(abs(L.gap(1:n)-r.gap(1:n)));
 result.case=c.name;
 result.steps=height(L);
@@ -21,7 +28,12 @@ result.maxGapError=gapErr;
 result.matlabCollision=r.metrics.collision;
 result.cosimCollision=L.gap(kc)<=0;
 result.tolerance=tolerance;
-result.pass=result.minGapDiff<=tolerance && result.matlabCollision==result.cosimCollision;
+% A fallback model can reproduce the reference exactly without reading RoadRunner.
+% A truncated log can also match the minimum by chance.
+% Contact ends a run. Otherwise require the actual terminal sample.
+result.complete=result.cosimCollision || L.time(kc)>=r.time(end)-1e-8;
+result.pass=result.leadFromRoadRunner && result.complete && ...
+    result.minGapDiff<=tolerance && result.matlabCollision==result.cosimCollision;
 if nargin<4, folder=fullfile(fileparts(mfilename('fullpath')),'results'); end
 if ~exist(folder,'dir'), mkdir(folder); end
 f=fopen(fullfile(folder,['cosim_' c.name '.txt']),'w');

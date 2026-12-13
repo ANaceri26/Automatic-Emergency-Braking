@@ -60,8 +60,9 @@ classdef AEBCosimBehavior < matlab.System
         end
         function releaseImpl(obj)
             if isempty(obj.St), return; end
-            n=obj.St.k-1;
-            L=array2table([obj.St.log(1:n,:),repmat(double(obj.LeadSource),n,1)],'VariableNames',...
+            finalState=aeb_cosim_sample(obj.St);
+            n=finalState.k;
+            L=array2table([finalState.log(1:n,:),repmat(double(obj.LeadSource),n,1)],'VariableNames',...
                 {'time','egoX','egoV','leadX','leadV','egoA','zGap','zClosing','zValid',...
                  'cmd','mode','gap','leadFromRoadRunner'});
             writetable(L,fullfile(tempdir,'aeb_cosim_log.csv'));
@@ -69,21 +70,34 @@ classdef AEBCosimBehavior < matlab.System
     end
     methods (Access=private)
         function h=findLead(obj)
-            % Any other actor in the scenario is taken as the lead car.
-            h=[]; actors={};
+            % The importer names the vehicle Lead. Actor order is not a
+            % reliable way to distinguish vehicles from other scene objects.
+            h=[];
             try
                 actors=obj.ScenarioSim.get('ActorSimulation');
             catch
-                try, actors=Simulink.ScenarioSimulation.find('ActorSimulation'); catch, end %#ok<NOCOM>
+                actors=Simulink.ScenarioSimulation.find('ActorSimulation');
             end
             if ~iscell(actors), actors=num2cell(actors); end
-            myId=obj.ActorSim.getAttribute('ID');
+            names=strings(1,numel(actors));
             for i=1:numel(actors)
                 try
-                    if ~isequal(actors{i}.getAttribute('ID'),myId), h=actors{i}; return; end
-                catch
+                    model=actors{i}.get('ActorModel');
+                    names(i)=strtrim(string(model.getAttribute('Name')));
+                catch err
+                    names(i)="<unreadable>";
+                    warning('AEB:ActorName','Actor %d: %s',i,err.message);
                 end
             end
+            fprintf('RoadRunner actors: %s\n',strjoin(names,', '));
+            idx=find(strcmpi(names,'Lead'));
+            if numel(idx)~=1
+                warning('AEB:LeadLookup','Expected one actor named Lead, found %d. Live validation disabled.',numel(idx));
+                return
+            end
+            h=actors{idx};
+            assert(~isequal(h.getAttribute('ID'),obj.ActorSim.getAttribute('ID')), ...
+                'AEB:WrongActor','Attach AEBCosim to Ego_AEB, not Lead.');
         end
     end
 end

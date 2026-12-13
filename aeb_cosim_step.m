@@ -16,16 +16,7 @@ if ~isempty(lead), st.s(3:4)=lead(:); end
 end
 
 function st=advance(st)
-k=st.k; s=st.s; c=st.c; N=numel(st.t);
-if k<=N, n=st.noise(k,:)'; tk=st.t(k); else, n=[0;0;1]; tk=(k-1)*c.dt; end
-if mod(k-1,st.sampleEvery)==0, st.held=aeb_sensor(s,n,c.carLength); end
-st.history(k,:)=st.held';
-z=st.initial;
-if k>st.delay, z=st.history(k-st.delay,:)'; end
-[u,st.memory]=aeb_controller(z,s(2),st.p,st.memory);
-gap=s(3)-s(1)-c.carLength;
-st.log(k,:)=[tk,s',z',u(1),u(2),gap];
-if gap<=0, st.contact=true; end
-st.s=aeb_plant(s,u(1),tk,st.p);
-st.k=k+1;
+[st,cmd,tk]=aeb_cosim_sample(st);
+st.s=aeb_plant(st.s,cmd,tk,st.p);
+st.k=st.k+1;
 end

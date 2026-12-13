@@ -46,13 +46,24 @@ for name={'dry','wet','ice'}
    if useLead, lead=r.state(k,3:4)'; else, lead=[]; end
    st=aeb_cosim_step(st,r.time(k),lead);
   end
-  assert(isequal(st.log(1:n-1,2:6),r.state(1:n-1,:)) && isequal(st.s(1:2),r.state(n,1:2)'),...
+  % Mirror releaseImpl with no extra simulation tick after the final pose.
+  before=st.s;
+  st=aeb_cosim_sample(st);
+  assert(st.k==n && isequal(st.s,before) && isequal(st.log(1:n,2:6),r.state) && ...
+   isequal(st.log(1:n,12),r.gap) && st.contact==r.metrics.collision,...
    'AEB:Test','Co-sim step differs from aeb_simulate (%s).',c.name);
  end
- st=aeb_cosim_step(st,r.time(n)+c.dt); % log the last state too (contact row for ice)
  logFile=[tempname '.csv']; folder=tempname;
  L=array2table([st.log(1:n,:),zeros(n,1)],'VariableNames',{'time','egoX','egoV','leadX',...
   'leadV','egoA','zGap','zClosing','zValid','cmd','mode','gap','leadFromRoadRunner'});
+ writetable(L,logFile);
+ fallback=aeb_cosim_compare(logFile,c.name,[],folder);
+ assert(~fallback.pass,'AEB:Test','Built-in lead counted as a live test.');
+ % Synthetic provenance flag tests the comparator only.
+ L.leadFromRoadRunner(:)=1;
+ writetable(L(1:end-1,:),logFile);
+ partial=aeb_cosim_compare(logFile,c.name,[],folder);
+ assert(~partial.complete && ~partial.pass,'AEB:Test','Missing terminal sample passed.');
  writetable(L,logFile);
  res=aeb_cosim_compare(logFile,c.name,[],folder);
  delete(logFile); rmdir(folder,'s');

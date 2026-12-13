@@ -6,3 +6,6 @@ slprj/
 *.mex*
 codegen/
 aws_nn_data.mat
+*.avi
+.env
+/recordings/

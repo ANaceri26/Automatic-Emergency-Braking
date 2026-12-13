@@ -1,0 +1,10 @@
+AEB RoadRunner co-simulation vs MATLAB reference
+case: ice
+steps logged: 381
+lead read from RoadRunner: 1
+MATLAB min gap: -0.028 m
+co-sim min gap: -0.028 m
+difference: 0.000 m (tolerance 0.10 m)
+max gap error over the run: 0.320 m
+collision MATLAB/co-sim: 1/1
+result: PASS

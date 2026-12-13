@@ -9,7 +9,16 @@ PASS: interactive lab construction and all 8 case-selector callbacks.
 PASS: comparison plots, 25-case sweep, RoadRunner CSV geometry/timing and XML parse.
 PASS: MATLAB/Simulink state and controller parity for all 8 cases (tolerance 1e-8).
 
-NOT VERIFIED: RoadRunner application import/playback and 3D performance.
-RoadRunner is an optional prerecorded replay. The core project requires only MATLAB.
-Compute timings are observations from this execution, not a T14 hardware guarantee.
-This is a teaching model; no real-vehicle validation or impact dynamics.
+FOLLOW-UP RUN ON ASUS V16, WINDOWS 11, 2026-12-12
+MATLAB, Simulink and RoadRunner R2026b
+
+PASS: Eight MATLAB cases and the updated controller and logging checks.
+PASS: Dry, wet and ice Simulink runs matched every MATLAB state.
+PASS: Imported both dry and wet replays and recorded the dry run in RoadRunner.
+PASS: Live RoadRunner lead vehicle, 20 ms steps. All three minimum gaps
+matched within 0.001 m against a 0.10 m tolerance. Dry and wet stopped
+clear. Ice reached contact at 7.60 s. See cosim_dry.txt, cosim_wet.txt
+and cosim_ice.txt. The maximum gap difference during motion was 0.320 m.
+
+These tests ran the driving simulation on the laptop. The model ends at
+first contact. It does not simulate crash damage.
